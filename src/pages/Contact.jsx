@@ -1,13 +1,16 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useRef, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Float, Environment, ContactShadows } from '@react-three/drei';
 import SodaCan from '../components/three/SodaCan';
 import FloatingParticles from '../components/three/FloatingParticles';
 import Footer from '../components/Footer';
+import useReveal from '../hooks/useReveal';
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const mainRef = useRef(null);
+  useReveal(mainRef);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -17,31 +20,8 @@ export default function Contact() {
     setFormData({ name: '', email: '', message: '' });
   };
 
-  useEffect(() => {
-    let ctx;
-    import('gsap').then(({ gsap }) => {
-      ctx = gsap.context(() => {
-        gsap.from('.contact-form-wrap', {
-          y: 60,
-          opacity: 0,
-          duration: 1,
-          delay: 0.2,
-          ease: 'power3.out',
-        });
-        gsap.from('.contact-3d-wrap', {
-          x: 60,
-          opacity: 0,
-          duration: 1,
-          delay: 0.4,
-          ease: 'power3.out',
-        });
-      });
-    });
-    return () => ctx?.revert();
-  }, []);
-
   return (
-    <main className="pt-24">
+    <main ref={mainRef} className="pt-24">
       {/* Hero */}
       <section className="relative py-20 px-6 text-center" id="contact-hero">
         <div className="absolute inset-0">
@@ -62,7 +42,7 @@ export default function Contact() {
       <section className="py-16 px-6" id="contact-form-section">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           {/* Form */}
-          <div className="contact-form-wrap">
+          <div className="contact-form-wrap reveal">
             <div className="glass-card p-8 md:p-12">
               {submitted && (
                 <div className="mb-6 p-4 rounded-xl bg-fizz-red-600/10 border border-fizz-red-600/20 text-fizz-red-400 text-sm">
@@ -138,7 +118,7 @@ export default function Contact() {
           </div>
 
           {/* Decorative 3D Can */}
-          <div className="contact-3d-wrap hidden lg:block">
+          <div className="contact-3d-wrap reveal-right hidden lg:block">
             <div className="h-[500px] rounded-2xl overflow-hidden glass-card">
               <Suspense fallback={null}>
                 <Canvas camera={{ position: [0, 0.3, 4], fov: 40 }}>

@@ -1,9 +1,10 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useRef, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Environment, ContactShadows, Float } from '@react-three/drei';
 import SodaCan from '../components/three/SodaCan';
 import FloatingParticles from '../components/three/FloatingParticles';
 import Footer from '../components/Footer';
+import useReveal from '../hooks/useReveal';
 
 const products = [
   {
@@ -132,31 +133,11 @@ function ProductViewer({ product, onClose }) {
 
 export default function Products() {
   const [selectedProduct, setSelectedProduct] = useState(null);
-
-  useEffect(() => {
-    let ctx;
-    import('gsap').then(({ gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
-        gsap.registerPlugin(ScrollTrigger);
-        ctx = gsap.context(() => {
-          gsap.utils.toArray('.product-card').forEach((card, i) => {
-            gsap.from(card, {
-              scrollTrigger: { trigger: card, start: 'top 85%' },
-              y: 60,
-              opacity: 0,
-              duration: 0.7,
-              delay: i * 0.1,
-              ease: 'power3.out',
-            });
-          });
-        });
-      });
-    });
-    return () => ctx?.revert();
-  }, []);
+  const mainRef = useRef(null);
+  useReveal(mainRef);
 
   return (
-    <main className="pt-24">
+    <main ref={mainRef} className="pt-24">
       {/* Hero */}
       <section className="relative py-20 px-6 text-center" id="products-hero">
         <div className="absolute inset-0">
@@ -179,9 +160,10 @@ export default function Products() {
           {products.map((product) => (
             <div
               key={product.id}
-              className="product-card glass-card overflow-hidden cursor-pointer group"
+              className="product-card reveal glass-card overflow-hidden cursor-pointer group"
               onClick={() => setSelectedProduct(product)}
               id={`product-${product.id}`}
+              style={{ '--reveal-delay': `${products.indexOf(product) * 0.1}s` }}
             >
               {/* Image */}
               <div className="relative h-64 overflow-hidden bg-gradient-to-b from-fizz-dark-900/50 to-fizz-dark-950">

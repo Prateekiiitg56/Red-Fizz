@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import Footer from '../components/Footer';
+import useReveal from '../hooks/useReveal';
 
 const storyBeats = [
   {
@@ -29,73 +30,11 @@ const storyBeats = [
 ];
 
 export default function About() {
-  const sectionRefs = useRef([]);
-
-  useEffect(() => {
-    let ctx;
-    import('gsap').then(({ gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
-        gsap.registerPlugin(ScrollTrigger);
-
-        ctx = gsap.context(() => {
-          // Hero parallax
-          gsap.from('.about-hero-text', {
-            y: 60,
-            opacity: 0,
-            duration: 1.2,
-            ease: 'power3.out',
-          });
-
-          // Story beats — scroll-pinned narrative
-          sectionRefs.current.forEach((ref, i) => {
-            if (!ref) return;
-            const img = ref.querySelector('.story-image');
-            const text = ref.querySelector('.story-text');
-
-            gsap.from(text, {
-              scrollTrigger: {
-                trigger: ref,
-                start: 'top 75%',
-                toggleActions: 'play none none reverse',
-              },
-              x: i % 2 === 0 ? -80 : 80,
-              opacity: 0,
-              duration: 0.9,
-              ease: 'power3.out',
-            });
-
-            gsap.from(img, {
-              scrollTrigger: {
-                trigger: ref,
-                start: 'top 80%',
-                toggleActions: 'play none none reverse',
-              },
-              scale: 0.85,
-              opacity: 0,
-              duration: 1,
-              ease: 'power3.out',
-            });
-          });
-
-          // Values cards
-          gsap.utils.toArray('.value-card').forEach((card, i) => {
-            gsap.from(card, {
-              scrollTrigger: { trigger: card, start: 'top 85%' },
-              y: 50,
-              opacity: 0,
-              duration: 0.7,
-              delay: i * 0.12,
-              ease: 'power3.out',
-            });
-          });
-        });
-      });
-    });
-    return () => ctx?.revert();
-  }, []);
+  const mainRef = useRef(null);
+  useReveal(mainRef);
 
   return (
-    <main className="pt-24">
+    <main ref={mainRef} className="pt-24">
       {/* ═══════════════════════════════════════════
           HERO
           ═══════════════════════════════════════════ */}
@@ -106,7 +45,7 @@ export default function About() {
           <div className="absolute inset-0 bg-gradient-to-b from-fizz-dark-950/80 via-fizz-dark-950/90 to-fizz-dark-950" />
         </div>
 
-        <div className="relative z-10 max-w-3xl mx-auto about-hero-text">
+        <div className="relative z-10 max-w-3xl mx-auto about-hero-text reveal">
           <div className="section-divider mx-auto mb-6" />
           <h1 className="font-display text-5xl md:text-7xl font-bold text-white mb-6">
             Our <span className="font-script text-fizz-red-400">Story</span>
@@ -131,7 +70,6 @@ export default function About() {
             {storyBeats.map((beat, i) => (
               <div
                 key={beat.year}
-                ref={(el) => (sectionRefs.current[i] = el)}
                 className={`relative flex flex-col lg:flex-row items-center gap-12 mb-32 last:mb-0 ${
                   i % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
                 }`}
@@ -142,7 +80,7 @@ export default function About() {
                 </div>
 
                 {/* Image */}
-                <div className="story-image w-full lg:w-5/12">
+                <div className="story-image reveal-scale w-full lg:w-5/12">
                   <div className="relative overflow-hidden rounded-2xl aspect-video">
                     <img
                       src={beat.image}
@@ -155,7 +93,7 @@ export default function About() {
                 </div>
 
                 {/* Text */}
-                <div className="story-text w-full lg:w-5/12">
+                <div className={`story-text w-full lg:w-5/12 ${i % 2 === 0 ? 'reveal-left' : 'reveal-right'}`}>
                   <p className="text-fizz-red-400 font-bold text-sm tracking-widest mb-2 lg:hidden">{beat.year}</p>
                   <h3 className="font-display text-3xl font-bold text-white mb-4">{beat.title}</h3>
                   <p className="text-white/50 leading-relaxed">{beat.text}</p>
@@ -185,7 +123,11 @@ export default function About() {
               { icon: '★', title: 'Quality', desc: 'From sourcing to carbonation, we obsess over every detail. No shortcuts, no compromises, no exceptions.' },
               { icon: '♦', title: 'Honesty', desc: 'Clean labels, transparent practices. We believe great refreshment should come without hidden ingredients or fine print.' },
             ].map((val, i) => (
-              <div key={i} className="value-card glass-card p-8 text-center">
+              <div
+                key={i}
+                className="value-card reveal glass-card p-8 text-center"
+                style={{ '--reveal-delay': `${i * 0.12}s` }}
+              >
                 <div className="text-3xl text-fizz-red-400 mb-4">{val.icon}</div>
                 <h3 className="text-xl font-semibold text-white mb-3">{val.title}</h3>
                 <p className="text-white/40 text-sm leading-relaxed">{val.desc}</p>

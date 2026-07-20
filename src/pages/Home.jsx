@@ -1,71 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import WaterSplash from '../components/WaterSplash';
 import Footer from '../components/Footer';
+import useReveal from '../hooks/useReveal';
+import InteractiveSplash2D from '../components/InteractiveSplash2D';
 
-// Product photography reference images
-import img11 from '../../11.png';
-import img12 from '../../12.png';
-import img13 from '../../13.png';
-import img14 from '../../14.png';
+// Product photography reference images — these live in /public, so they're
+// referenced as absolute paths (not bundled via import, which was failing
+// the production build since the old relative path didn't resolve).
+const img11 = '/11.png';
+const img12 = '/12.png';
+const img13 = '/13.png';
+const img14 = '/14.png';
 
 export default function Home() {
-  const [splashKey, setSplashKey] = useState(0);
-  const [canvasSize, setCanvasSize] = useState({ w: 900, h: 600 });
-  const heroRef = useRef(null);
-
-  // Resize canvas to match container
-  useEffect(() => {
-    const measure = () => {
-      if (heroRef.current) {
-        const rect = heroRef.current.getBoundingClientRect();
-        setCanvasSize({ w: Math.round(rect.width), h: Math.round(rect.height) });
-      }
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, []);
-
-  // GSAP scroll animations
-  useEffect(() => {
-    let ctx;
-    import('gsap').then(({ gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
-        gsap.registerPlugin(ScrollTrigger);
-        ctx = gsap.context(() => {
-          // Stagger feature cards
-          gsap.utils.toArray('.feat-card').forEach((el, i) => {
-            gsap.from(el, {
-              scrollTrigger: { trigger: el, start: 'top 88%' },
-              y: 50, opacity: 0, duration: 0.7, delay: i * 0.12, ease: 'power3.out',
-            });
-          });
-          // Product images
-          gsap.utils.toArray('.product-shot').forEach((el, i) => {
-            gsap.from(el, {
-              scrollTrigger: { trigger: el, start: 'top 85%' },
-              y: 60, opacity: 0, duration: 0.8, delay: i * 0.1, ease: 'power3.out',
-            });
-          });
-          // Brand story text
-          gsap.from('.brand-headline', {
-            scrollTrigger: { trigger: '.brand-headline', start: 'top 85%' },
-            x: -60, opacity: 0, duration: 1, ease: 'power3.out',
-          });
-          // CTA
-          gsap.from('.final-cta', {
-            scrollTrigger: { trigger: '.final-cta', start: 'top 85%' },
-            scale: 0.92, opacity: 0, duration: 0.8, ease: 'back.out(1.4)',
-          });
-        });
-      });
-    });
-    return () => ctx?.revert();
-  }, []);
+  const mainRef = useRef(null);
+  useReveal(mainRef);
 
   return (
-    <main className="bg-[#080e18]">
+    <main ref={mainRef} className="bg-[#080e18]">
 
       {/* ════════════════════════════════════════════════
           HERO — Full Viewport, Product Photo + Splash
@@ -104,43 +56,16 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Product image + splash canvas stack */}
-          <div className="relative w-full max-w-2xl mx-auto" style={{ aspectRatio: '4/3' }}>
-
-            {/* Splash canvas — BEHIND the product image */}
-            <div
-              ref={heroRef}
-              className="absolute inset-0 z-0 rounded-2xl overflow-hidden"
-            >
-              <WaterSplash
-                width={canvasSize.w}
-                height={canvasSize.h}
-                continuous
-                trigger={splashKey}
-              />
-            </div>
-
-            {/* Product image — centered, sits ON TOP of splash */}
-            <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-              <img
-                src={img14}
-                alt="Red Fizz Pink Grapefruit Can — water splash product photography"
-                className="h-full object-contain drop-shadow-2xl"
-                style={{
-                  filter: 'drop-shadow(0 40px 80px rgba(0,0,0,0.7)) drop-shadow(0 0 60px rgba(244,114,182,0.15))',
-                  maxHeight: '88%',
-                }}
-                loading="eager"
-              />
-            </div>
-
-            {/* Edge vignette to blend into page */}
-            <div
-              className="absolute inset-0 z-20 pointer-events-none rounded-2xl"
-              style={{
-                background: 'radial-gradient(ellipse at center, transparent 50%, rgba(8,14,24,0.9) 100%)',
-              }}
-            />
+          {/* Product image wrapper with soft ellipse mask to blend into background */}
+          <div
+            className="relative w-full max-w-2xl mx-auto overflow-hidden"
+            style={{
+              aspectRatio: '4/3',
+              maskImage: 'radial-gradient(ellipse at center, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 98%)',
+              WebkitMaskImage: 'radial-gradient(ellipse at center, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 98%)',
+            }}
+          >
+            <InteractiveSplash2D />
           </div>
 
           {/* CTA buttons — below product */}
@@ -153,13 +78,6 @@ export default function Home() {
             >
               <span>Explore Collection</span>
             </Link>
-            <button
-              onClick={() => setSplashKey(k => k + 1)}
-              id="hero-splash-trigger"
-              className="btn-outline text-blue-200/70 border-blue-200/20 hover:bg-blue-400/10 hover:border-blue-400/40"
-            >
-              💧 Trigger Splash
-            </button>
           </div>
         </div>
 
@@ -205,7 +123,11 @@ export default function Home() {
                 desc: 'Brewed at 2°C for maximum crispness. Condensation is not a side-effect — it\'s a promise.',
               },
             ].map((f, i) => (
-              <div key={i} className="feat-card glass-card p-8 text-center">
+              <div
+                key={i}
+                className="feat-card reveal glass-card p-8 text-center"
+                style={{ '--reveal-delay': `${i * 0.12}s` }}
+              >
                 <div className="text-4xl mb-5">{f.icon}</div>
                 <h3 className="text-lg font-semibold text-white mb-3">{f.title}</h3>
                 <p className="text-white/35 text-sm leading-relaxed">{f.desc}</p>
@@ -243,10 +165,10 @@ export default function Home() {
             ].map((img, i) => (
               <div
                 key={i}
-                className={`product-shot relative overflow-hidden rounded-xl group cursor-pointer
+                className={`product-shot reveal relative overflow-hidden rounded-xl group cursor-pointer
                   ${img.tall && i === 0 ? 'md:row-span-2' : ''}
                   ${img.tall && i === 3 ? 'md:row-span-2' : ''}`}
-                style={{ aspectRatio: img.tall ? '3/4' : '4/3' }}
+                style={{ aspectRatio: img.tall ? '3/4' : '4/3', '--reveal-delay': `${i * 0.1}s` }}
               >
                 <img
                   src={img.src}
@@ -296,7 +218,7 @@ export default function Home() {
           </div>
 
           {/* Text side */}
-          <div className="brand-headline">
+          <div className="brand-headline reveal-left">
             <div className="w-10 h-0.5 bg-pink-400 mb-6 rounded-full" />
             <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 leading-tight"
               style={{ fontFamily: 'Georgia, serif' }}>
@@ -334,7 +256,7 @@ export default function Home() {
         <div className="absolute inset-0">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-pink-500/8 blur-[160px]" />
         </div>
-        <div className="final-cta relative z-10 max-w-2xl mx-auto text-center">
+        <div className="final-cta reveal-scale relative z-10 max-w-2xl mx-auto text-center">
           <p className="text-pink-300/50 text-xs tracking-[0.5em] uppercase mb-5">Ready to experience it?</p>
           <h2 className="text-4xl md:text-6xl font-bold text-white mb-8"
             style={{ fontFamily: 'Georgia, serif' }}>

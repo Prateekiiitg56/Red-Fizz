@@ -276,6 +276,21 @@ export default function WaterSplash({ width = 800, height = 600, trigger = 0, co
     ctx.fill();
   }, [CX, CY, width, height]);
 
+  // ── Impact flash (bright pulse at the moment of splash) ──────────
+  const drawImpactFlash = useCallback((ctx, state) => {
+    if (state.time > 0.18) return; // only in the first frames
+    const fade = 1 - state.time / 0.18;
+    const r = 40 + (1 - fade) * 160;
+    const grad = ctx.createRadialGradient(CX, CY, 0, CX, CY, r);
+    grad.addColorStop(0, `rgba(255,255,255,${0.55 * fade})`);
+    grad.addColorStop(0.4, `rgba(210,235,255,${0.3 * fade})`);
+    grad.addColorStop(1, 'rgba(210,235,255,0)');
+    ctx.beginPath();
+    ctx.arc(CX, CY, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }, [CX, CY]);
+
   // ── Main render loop ────────────────────────────────────────────
   const render = useCallback((dt) => {
     const canvas = canvasRef.current;
@@ -360,10 +375,36 @@ export default function WaterSplash({ width = 800, height = 600, trigger = 0, co
       }
 
       const alpha = lifeRatio * drop.baseAlpha;
+
+      // Motion-blur streak trail for fast, large droplets — this is what
+      // sells "high-speed photography" realism vs. flat floating circles.
+      const speed = Math.hypot(drop.vx, drop.vy);
+      if (displayR > 3 && speed > 250 && drop.bounces === 0) {
+        const trailLen = Math.min(speed * 0.012, 26);
+        const dirX = drop.vx / speed;
+        const dirY = drop.vy / speed;
+        const grad = ctx.createLinearGradient(
+          drop.x - dirX * trailLen, drop.y - dirY * trailLen,
+          drop.x, drop.y
+        );
+        grad.addColorStop(0, 'rgba(180, 220, 255, 0)');
+        grad.addColorStop(1, `rgba(200, 230, 255, ${alpha * 0.35})`);
+        ctx.beginPath();
+        ctx.moveTo(drop.x - dirX * trailLen, drop.y - dirY * trailLen);
+        ctx.lineTo(drop.x, drop.y);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = displayR * 0.9;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
       drawDroplet(ctx, drop.x, drop.y, displayR, alpha, drop.shimmerPhase, t);
     }
 
-    // 5. Idle loop: check if we need to restart
+    // 5. Impact flash
+    drawImpactFlash(ctx, state);
+
+    // 6. Idle loop: check if we need to restart
     if (continuous) {
       const anyAlive =
         state.droplets.some(d => d.life > 0) ||
@@ -379,7 +420,7 @@ export default function WaterSplash({ width = 800, height = 600, trigger = 0, co
         state.idleTimer = 0;
       }
     }
-  }, [width, height, CY, drawDroplet, drawTendril, drawRipple, drawWaterSurface, continuous, initState]);
+  }, [width, height, CY, drawDroplet, drawTendril, drawRipple, drawWaterSurface, drawImpactFlash, continuous, initState]);
 
   // ── Animation driver ────────────────────────────────────────────
   useEffect(() => {
