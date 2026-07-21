@@ -2,22 +2,10 @@ import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
+import useCondensation from '../hooks/useCondensation';
 
-/**
- * Can3D — Dynamic 3D Soda Can Component
- *
- * Dimensions:
- * - Top/Bottom Radius: 1
- * - Height: 2.6
- * - Radial Segments: 64
- *
- * Props:
- * - labelTexture: Path string to the 3:1 flat wraparound label texture
- * - autoRotate: Boolean to enable/disable auto-rotation
- * - rotationSpeed: Float for rotation speed
- */
 export default function Can3D({
-  labelTexture = '/red-fizz-can-label.png',
+  labelTexture = '/red-fizz-can-label.webp',
   autoRotate = true,
   rotationSpeed = 0.5,
   ...props
@@ -26,6 +14,7 @@ export default function Can3D({
 
   // Dynamically load the texture passed via prop
   const texture = useTexture(labelTexture);
+  const condensationTexture = useCondensation();
 
   // Configure UV mapping & wrapping
   useMemo(() => {
@@ -53,10 +42,12 @@ export default function Can3D({
         <cylinderGeometry args={[1, 1, 2.6, 64, 1, false]} />
         <meshPhysicalMaterial
           map={texture}
-          metalness={0.6}
-          roughness={0.25}
+          normalMap={condensationTexture}
+          normalScale={new THREE.Vector2(0.4, 0.4)}
+          metalness={0.7}
+          roughness={0.18}
           clearcoat={1.0}
-          clearcoatRoughness={0.1}
+          clearcoatRoughness={0.08}
           reflectivity={0.9}
         />
       </mesh>

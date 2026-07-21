@@ -7,25 +7,25 @@ const storyBeats = [
     year: '2020',
     title: 'The Spark',
     text: 'It started in a small kitchen with a simple question: what if soda could be bold, honest, and unapologetically flavorful? Two friends and a carbonation machine later, Red Fizz was born.',
-    image: '/3.png',
+    image: '/3.webp',
   },
   {
     year: '2021',
     title: 'First Batch',
     text: 'After hundreds of recipe iterations, the first batch of Red Fizz Classic rolled off the line. Deep red, perfectly carbonated, and boldly different from everything on the shelf.',
-    image: '/7.png',
+    image: '/7.webp',
   },
   {
     year: '2022',
     title: 'The Lineup Grows',
     text: 'Cherry Burst and Zero Sugar joined the family. Ruby Sparks, our premium glass-bottle line featuring cranberry and raspberry, brought a new level of sophistication.',
-    image: '/8.png',
+    image: '/8.webp',
   },
   {
     year: '2024',
     title: 'Going Global',
     text: 'From local farmers markets to international shelves. Red Fizz earned a loyal following across 30+ countries, united by one belief: refreshment should never be ordinary.',
-    image: '/5.png',
+    image: '/5.webp',
   },
 ];
 
@@ -41,7 +41,7 @@ export default function About() {
       <section className="relative py-32 px-6 text-center overflow-hidden" id="about-hero">
         {/* Background image */}
         <div className="absolute inset-0">
-          <img src="/2.png" alt="" className="w-full h-full object-cover opacity-30" />
+          <img src="/2.webp" alt="" className="w-full h-full object-cover opacity-30" />
           <div className="absolute inset-0 bg-gradient-to-b from-fizz-dark-950/80 via-fizz-dark-950/90 to-fizz-dark-950" />
         </div>
 

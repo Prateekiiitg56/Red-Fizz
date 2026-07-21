@@ -22,7 +22,7 @@ export default function SodaCan({
   const H = 1.75;
 
   // Load the 3072x1017 label texture
-  const labelTexture = useLoader(THREE.TextureLoader, '/red-fizz-can-label.png');
+  const labelTexture = useLoader(THREE.TextureLoader, '/red-fizz-can-label.webp');
 
   useMemo(() => {
     if (labelTexture) {

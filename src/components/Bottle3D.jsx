@@ -2,31 +2,19 @@ import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useTexture, Decal } from '@react-three/drei';
 import * as THREE from 'three';
+import useCondensation from '../hooks/useCondensation';
 
-/**
- * Bottle3D — Dynamic 3D Glass Bottle Component for Ruby Sparks
- *
- * Structure:
- * - Body: Cylinder (Radius 0.9, Height 2.2) centered at Y = -0.6 (Y range: -1.7 to 0.5)
- * - Shoulder: Lathe (revolves profile curve from Y = 0.5, R = 0.9 to Y = 1.1, R = 0.25)
- * - Neck: Cylinder (Radius 0.25, Height 0.6) centered at Y = 1.4 (Y range: 1.1 to 1.7)
- * - Cap: Cylinder (Radius 0.26, Height 0.15) centered at Y = 1.755
- *
- * Material:
- * - Glass: MeshPhysicalMaterial with transmission, ior 1.5, thickness, and ruby-red color
- * - Cap: Gunmetal silver metallic material
- * - Label: Decal projected onto the front face of the body cylinder
- */
 export default function Bottle3D({
-  labelTexture = '/labels/ruby-sparks-front.png',
+  labelTexture = '/ruby-sparks-front.webp',
   autoRotate = true,
   rotationSpeed = 0.5,
   ...props
 }) {
   const groupRef = useRef();
 
-  // Load the label texture dynamically (e.g., ruby-sparks-front.png)
+  // Load the label texture dynamically (e.g., ruby-sparks-front.webp)
   const texture = useTexture(labelTexture);
+  const condensationTexture = useCondensation();
 
   // Configure texture settings for high fidelity
   useMemo(() => {
@@ -66,8 +54,10 @@ export default function Bottle3D({
       envMapIntensity: 1.6,
       transparent: true,
       side: THREE.DoubleSide,
+      normalMap: condensationTexture,
+      normalScale: new THREE.Vector2(0.2, 0.2)
     });
-  }, []);
+  }, [condensationTexture]);
 
   // Gentle auto-rotation loop
   useFrame((_, delta) => {
