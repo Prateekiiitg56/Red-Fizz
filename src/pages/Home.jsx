@@ -33,9 +33,10 @@ export default function Home() {
   const mainRef = useRef(null);
   useReveal(mainRef);
 
-  // States for interactive tabs and FAQ
+  // States for interactive tabs, FAQ, and video audio
   const [activeTab, setActiveTab] = useState('ingredients');
   const [openFaq, setOpenFaq] = useState(null);
+  const [isMuted, setIsMuted] = useState(true);
 
   // Nutrition Tab details
   const nutritionDetails = {
@@ -83,7 +84,7 @@ export default function Home() {
         <div className="absolute bottom-10 right-0 w-[600px] h-[600px] rounded-full bg-pink-400/[0.04] blur-[180px] pointer-events-none" />
 
         {/* Video Canvas Backdrop */}
-        <SplashHero />
+        <SplashHero isMuted={isMuted} />
 
         {/* Radial Dark Vignette */}
         <div
@@ -132,6 +133,34 @@ export default function Home() {
               >
                 Read Our Story
               </Link>
+              
+              {/* Blended Sound Pill Button */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMuted(prev => !prev);
+                }}
+                className="flex items-center gap-2 px-5 py-3.5 rounded-xl border border-white/10 bg-transparent text-white/60 text-sm font-semibold hover:text-white hover:bg-white/5 hover:border-pink-500/30 transition-all duration-300"
+                title={isMuted ? "Unmute splash sound" : "Mute splash sound"}
+              >
+                {isMuted ? (
+                  <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                      <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                      <line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" />
+                    </svg>
+                    <span>Sound Off</span>
+                  </>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-pink-400">
+                      <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    </svg>
+                    <span className="text-white">Sound On</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
 
