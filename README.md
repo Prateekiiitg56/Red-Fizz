@@ -1,4 +1,4 @@
-# Red Fizz — 3D Interactive Brand Portfolio
+# Red Fizz 3D Interactive Brand Portfolio
 
 Red Fizz is a premium, high-fidelity responsive web application showcasing a bold lineup of carbonated beverages. The project combines modern web design principles with real-time interactive WebGL elements to deliver an immersive brand experience.
 
