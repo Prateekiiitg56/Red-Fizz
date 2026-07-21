@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useTexture, Decal } from '@react-three/drei';
 import * as THREE from 'three';
@@ -11,6 +11,11 @@ export default function Bottle3D({
   ...props
 }) {
   const groupRef = useRef();
+  const [isMobile] = useState(() =>
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches)
+  );
+  const segs = isMobile ? 32 : 64;
 
   // Load the label texture dynamically (e.g., ruby-sparks-front.webp)
   const texture = useTexture(labelTexture);
@@ -41,13 +46,24 @@ export default function Bottle3D({
 
   // Shared premium ruby-red glass material
   const glassMaterial = useMemo(() => {
+    if (isMobile) {
+      // Mobile: simpler material without transmission
+      return new THREE.MeshStandardMaterial({
+        color: '#9B1B30',
+        roughness: 0.15,
+        metalness: 0.2,
+        transparent: true,
+        opacity: 0.85,
+        side: THREE.DoubleSide,
+      });
+    }
     return new THREE.MeshPhysicalMaterial({
-      color: '#9B1B30', // Deep ruby red
-      transmission: 0.85, // Glass transparency
+      color: '#9B1B30',
+      transmission: 0.85,
       opacity: 1,
       roughness: 0.04,
-      ior: 1.5, // Refractive index of glass
-      thickness: 0.35, // Wall thickness for refraction
+      ior: 1.5,
+      thickness: 0.35,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
       reflectivity: 0.9,
@@ -57,7 +73,7 @@ export default function Bottle3D({
       normalMap: condensationTexture,
       normalScale: new THREE.Vector2(0.2, 0.2)
     });
-  }, [condensationTexture]);
+  }, [condensationTexture, isMobile]);
 
   // Gentle auto-rotation loop
   useFrame((_, delta) => {
@@ -70,7 +86,7 @@ export default function Bottle3D({
     <group ref={groupRef} {...props}>
       {/* 1. Main Bottle Body (Cylinder) */}
       <mesh castShadow receiveShadow position={[0, -0.6, 0]} material={glassMaterial}>
-        <cylinderGeometry args={[0.9, 0.9, 2.2, 64, 1, false]} />
+        <cylinderGeometry args={[0.9, 0.9, 2.2, segs, 1, false]} />
         {/* Project front label onto the glass cylinder using Drei's Decal */}
         {texture && (
           <Decal
@@ -84,17 +100,17 @@ export default function Bottle3D({
 
       {/* 2. Shoulder Taper Transition (Lathe) */}
       <mesh castShadow receiveShadow material={glassMaterial}>
-        <latheGeometry args={[shoulderPoints, 64]} />
+        <latheGeometry args={[shoulderPoints, segs]} />
       </mesh>
 
       {/* 3. Bottle Neck (Cylinder) */}
       <mesh castShadow receiveShadow position={[0, 1.4, 0]} material={glassMaterial}>
-        <cylinderGeometry args={[0.25, 0.25, 0.6, 32, 1, false]} />
+        <cylinderGeometry args={[0.25, 0.25, 0.6, isMobile ? 16 : 32, 1, false]} />
       </mesh>
 
       {/* 4. Metallic Bottle Cap */}
       <mesh castShadow position={[0, 1.755, 0]}>
-        <cylinderGeometry args={[0.26, 0.26, 0.15, 32]} />
+        <cylinderGeometry args={[0.26, 0.26, 0.15, isMobile ? 16 : 32]} />
         <meshStandardMaterial
           color="#CCCCCC" // Silver/gunmetal
           metalness={0.9}

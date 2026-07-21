@@ -15,14 +15,19 @@ export default function LoadingScreen({ visible }) {
     return () => clearInterval(interval);
   }, [visible]);
 
+  const isMobile = typeof window !== 'undefined' &&
+    (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches);
+
   return (
     <div className={`loading-screen ${!visible ? 'hidden' : ''}`}>
-      {/* Bokeh background */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute w-[400px] h-[400px] rounded-full bg-fizz-red-600/20 blur-[120px] -top-20 -left-20 animate-pulse" />
-        <div className="absolute w-[300px] h-[300px] rounded-full bg-fizz-red-800/15 blur-[100px] bottom-10 right-10 animate-pulse" style={{ animationDelay: '1s' }} />
-        <div className="absolute w-[200px] h-[200px] rounded-full bg-white/5 blur-[80px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse" style={{ animationDelay: '0.5s' }} />
-      </div>
+      {/* Bokeh background — skip on mobile (large blurred divs with animate-pulse) */}
+      {!isMobile && (
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute w-[400px] h-[400px] rounded-full bg-fizz-red-600/20 blur-[120px] -top-20 -left-20 animate-pulse" />
+          <div className="absolute w-[300px] h-[300px] rounded-full bg-fizz-red-800/15 blur-[100px] bottom-10 right-10 animate-pulse" style={{ animationDelay: '1s' }} />
+          <div className="absolute w-[200px] h-[200px] rounded-full bg-white/5 blur-[80px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse" style={{ animationDelay: '0.5s' }} />
+        </div>
+      )}
 
       {/* Brand */}
       <div className="relative z-10 text-center">

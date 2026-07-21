@@ -23,12 +23,20 @@ export default function Navbar() {
     setMenuOpen(false);
   }, [location.pathname]);
 
+  // Detect mobile once for perf-safe blur fallback
+  const [isMobile] = useState(() =>
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches)
+  );
+
   return (
     <nav
       id="main-nav"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'py-3 bg-black/70 backdrop-blur-xl border-b border-white/5'
+          ? isMobile
+            ? 'py-3 bg-[#080e18]/95 border-b border-white/5'
+            : 'py-3 bg-black/70 backdrop-blur-xl border-b border-white/5'
           : 'py-5 bg-transparent'
       }`}
     >
@@ -79,7 +87,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       <div
-        className={`md:hidden absolute top-full left-0 right-0 bg-black/95 backdrop-blur-xl border-b border-white/5 overflow-hidden transition-all duration-500 ${
+        className={`md:hidden absolute top-full left-0 right-0 bg-[#080e18]/98 border-b border-white/5 overflow-hidden transition-all duration-500 ${
           menuOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'
         }`}
       >

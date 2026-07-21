@@ -7,6 +7,10 @@ import FloatingParticles from '../components/three/FloatingParticles';
 import Footer from '../components/Footer';
 import useReveal from '../hooks/useReveal';
 
+// Mobile detection (one-shot)
+const IS_MOBILE = typeof window !== 'undefined' &&
+  (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches);
+
 const products = [
   {
     id: 'classic-red',
@@ -139,47 +143,60 @@ function ProductViewer({ product, onClose }) {
         ✕
       </button>
 
-      {/* Fullscreen 3D Canvas Area */}
+      {/* Fullscreen 3D Canvas Area — replaced with static image on mobile */}
       <div className="absolute inset-0 md:right-[420px] bottom-[45%] md:bottom-0 z-0 flex items-center justify-center">
-        {/* Dynamic color glow behind the model */}
-        <div 
-          className="absolute w-[300px] h-[300px] md:w-[600px] md:h-[600px] rounded-full blur-[150px] opacity-15 pointer-events-none transition-all duration-700" 
-          style={{ backgroundColor: product.color }}
-        />
-        
-        <Canvas camera={{ position: [0, 0, 5.2], fov: 40 }} className="w-full h-full">
-          <ambientLight intensity={0.4} />
-          <directionalLight position={[5, 5, 5]} intensity={1} />
-          <pointLight position={[-3, 2, 0]} intensity={0.5} color={product.color} />
-          <Float speed={2} rotationIntensity={0.2} floatIntensity={0.15}>
-            {product.productType === 'bottle' ? (
-              <Bottle3D
-                key={product.id}
-                labelTexture={product.labelTexture}
-                scale={0.65}
-                rotationSpeed={0.3}
-              />
-            ) : (
-              <Can3D
-                key={product.id}
-                labelTexture={product.labelTexture}
-                scale={0.8}
-                rotationSpeed={0.3}
-              />
-            )}
-          </Float>
-          <ContactShadows position={[0, -1.6, 0]} opacity={0.4} scale={6} blur={2} />
-          <FloatingParticles count={35} color={product.color} spread={5} />
-          <OrbitControls
-            enableZoom={true}
-            enablePan={false}
-            minDistance={2.5}
-            maxDistance={7}
-            minPolarAngle={Math.PI / 4}
-            maxPolarAngle={Math.PI / 1.5}
+        {/* Dynamic color glow behind the model — skip blur on mobile */}
+        {!IS_MOBILE && (
+          <div 
+            className="absolute w-[300px] h-[300px] md:w-[600px] md:h-[600px] rounded-full blur-[150px] opacity-15 pointer-events-none transition-all duration-700" 
+            style={{ backgroundColor: product.color }}
           />
-          <Environment preset="city" />
-        </Canvas>
+        )}
+        
+        {IS_MOBILE ? (
+          /* Mobile: Show product image instead of GPU-crushing 3D canvas */
+          <div className="relative w-full h-full flex items-center justify-center p-8">
+            <img
+              src={product.image}
+              alt={product.name}
+              className="max-w-[280px] max-h-full object-contain drop-shadow-2xl"
+            />
+          </div>
+        ) : (
+          <Canvas camera={{ position: [0, 0, 5.2], fov: 40 }} className="w-full h-full">
+            <ambientLight intensity={0.4} />
+            <directionalLight position={[5, 5, 5]} intensity={1} />
+            <pointLight position={[-3, 2, 0]} intensity={0.5} color={product.color} />
+            <Float speed={2} rotationIntensity={0.2} floatIntensity={0.15}>
+              {product.productType === 'bottle' ? (
+                <Bottle3D
+                  key={product.id}
+                  labelTexture={product.labelTexture}
+                  scale={0.65}
+                  rotationSpeed={0.3}
+                />
+              ) : (
+                <Can3D
+                  key={product.id}
+                  labelTexture={product.labelTexture}
+                  scale={0.8}
+                  rotationSpeed={0.3}
+                />
+              )}
+            </Float>
+            <ContactShadows position={[0, -1.6, 0]} opacity={0.4} scale={6} blur={2} />
+            <FloatingParticles count={35} color={product.color} spread={5} />
+            <OrbitControls
+              enableZoom={true}
+              enablePan={false}
+              minDistance={2.5}
+              maxDistance={7}
+              minPolarAngle={Math.PI / 4}
+              maxPolarAngle={Math.PI / 1.5}
+            />
+            <Environment preset="city" />
+          </Canvas>
+        )}
       </div>
 
       {/* Slide-in Product Info Panel */}
@@ -231,8 +248,14 @@ function ProductViewer({ product, onClose }) {
           </div>
 
           <div className="text-white/20 text-[10px] flex items-center gap-2 mt-2">
-            <span className="inline-block w-2 h-2 rounded-full border border-pink-400/50 animate-ping" />
-            <span>Drag to rotate • Scroll to zoom</span>
+            {IS_MOBILE ? (
+              <span>Tap product to view details</span>
+            ) : (
+              <>
+                <span className="inline-block w-2 h-2 rounded-full border border-pink-400/50 animate-ping" />
+                <span>Drag to rotate • Scroll to zoom</span>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -250,7 +273,9 @@ export default function Products() {
       {/* Hero */}
       <section className="relative py-20 px-6 text-center" id="products-hero">
         <div className="absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-fizz-red-600/8 blur-[150px]" />
+          {!IS_MOBILE && (
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-fizz-red-600/8 blur-[150px]" />
+          )}
         </div>
         <div className="relative z-10 max-w-3xl mx-auto">
           <div className="section-divider mx-auto mb-6" />

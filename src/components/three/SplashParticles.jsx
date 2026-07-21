@@ -12,6 +12,9 @@ import * as THREE from 'three';
  */
 
 const tempObj = new THREE.Object3D();
+const tempMat = new THREE.Matrix4();
+const tempPos = new THREE.Vector3();
+const tempVelScaled = new THREE.Vector3();
 
 // --- Grapefruit Wedge 3D Component ---
 function GrapefruitWedge({ position, rotation, scale = 1, tumbleSpeed = 0.5 }) {
@@ -152,18 +155,19 @@ function WaterDroplets({ active, origin, count = 350 }) {
 
       d.lifetimes[i] -= delta;
 
-      const mat = new THREE.Matrix4();
-      meshRef.current.getMatrixAt(i, mat);
-      const pos = new THREE.Vector3().setFromMatrixPosition(mat);
+      // Reuse pre-allocated matrix/vector instead of new THREE.Matrix4()/Vector3() per particle per frame
+      meshRef.current.getMatrixAt(i, tempMat);
+      tempPos.setFromMatrixPosition(tempMat);
 
       d.velocities[i].y += gravity * delta;
       d.velocities[i].x *= drag;
       d.velocities[i].z *= drag;
 
-      pos.add(d.velocities[i].clone().multiplyScalar(delta));
+      tempVelScaled.copy(d.velocities[i]).multiplyScalar(delta);
+      tempPos.add(tempVelScaled);
 
-      if (pos.y < -1.45) {
-        pos.y = -1.45;
+      if (tempPos.y < -1.45) {
+        tempPos.y = -1.45;
         d.velocities[i].y *= -0.22;
         d.velocities[i].x *= 0.55;
         d.velocities[i].z *= 0.55;
@@ -173,7 +177,7 @@ function WaterDroplets({ active, origin, count = 350 }) {
       const lifeRatio = Math.max(d.lifetimes[i] / d.maxLifetimes[i], 0);
       const curSize = d.sizes[i] * (0.2 + lifeRatio * 0.8);
 
-      tempObj.position.copy(pos);
+      tempObj.position.copy(tempPos);
       tempObj.scale.setScalar(curSize);
       tempObj.updateMatrix();
       meshRef.current.setMatrixAt(i, tempObj.matrix);
@@ -245,10 +249,15 @@ function SplashCrown({ active, origin }) {
  * Main Splash & Citrus Composite Component
  */
 export default function SplashParticles({ active = false, origin = [0, -1.0, 0], count = 350 }) {
+  // Reduce particle count on mobile
+  const isMobile = useMemo(() => typeof window !== 'undefined' && 
+    (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches), []);
+  const effectiveCount = isMobile ? Math.min(count, 80) : count;
+
   return (
     <group>
       {/* 3D Glassy Water Droplets */}
-      <WaterDroplets active={active} origin={origin} count={count} />
+      <WaterDroplets active={active} origin={origin} count={effectiveCount} />
 
       {/* Dynamic Water Crown */}
       <SplashCrown active={active} origin={origin} />

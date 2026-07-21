@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
@@ -11,6 +11,11 @@ export default function Can3D({
   ...props
 }) {
   const groupRef = useRef();
+  const [isMobile] = useState(() =>
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches)
+  );
+  const segs = isMobile ? 32 : 64;
 
   // Dynamically load the texture passed via prop
   const texture = useTexture(labelTexture);
@@ -39,29 +44,37 @@ export default function Can3D({
     <group ref={groupRef} {...props}>
       {/* Main Printed Body Cylinder */}
       <mesh castShadow receiveShadow>
-        <cylinderGeometry args={[1, 1, 2.6, 64, 1, false]} />
-        <meshPhysicalMaterial
-          map={texture}
-          normalMap={condensationTexture}
-          normalScale={new THREE.Vector2(0.4, 0.4)}
-          metalness={0.7}
-          roughness={0.18}
-          clearcoat={1.0}
-          clearcoatRoughness={0.08}
-          reflectivity={0.9}
-        />
+        <cylinderGeometry args={[1, 1, 2.6, segs, 1, false]} />
+        {isMobile ? (
+          <meshStandardMaterial
+            map={texture}
+            metalness={0.6}
+            roughness={0.2}
+          />
+        ) : (
+          <meshPhysicalMaterial
+            map={texture}
+            normalMap={condensationTexture}
+            normalScale={new THREE.Vector2(0.4, 0.4)}
+            metalness={0.7}
+            roughness={0.18}
+            clearcoat={1.0}
+            clearcoatRoughness={0.08}
+            reflectivity={0.9}
+          />
+        )}
       </mesh>
 
       {/* --- ALUMINUM DETAILS (Top & Bottom Rims) --- */}
       {/* Top Tapered Rim */}
       <mesh position={[0, 1.34, 0]} castShadow>
-        <cylinderGeometry args={[0.88, 1, 0.08, 64]} />
+        <cylinderGeometry args={[0.88, 1, 0.08, segs]} />
         <meshStandardMaterial color="#E2E8F0" metalness={0.9} roughness={0.15} />
       </mesh>
 
       {/* Top Lid Surface */}
       <mesh position={[0, 1.38, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.88, 64]} />
+        <circleGeometry args={[0.88, segs]} />
         <meshStandardMaterial color="#E2E8F0" metalness={0.9} roughness={0.15} />
       </mesh>
 
@@ -88,13 +101,13 @@ export default function Can3D({
 
       {/* Bottom Tapered Rim */}
       <mesh position={[0, -1.34, 0]} castShadow>
-        <cylinderGeometry args={[0.88, 1, 0.08, 64]} />
+        <cylinderGeometry args={[0.88, 1, 0.08, segs]} />
         <meshStandardMaterial color="#CBD5E1" metalness={0.9} roughness={0.15} />
       </mesh>
 
       {/* Bottom Base Indent */}
       <mesh position={[0, -1.38, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.88, 64]} />
+        <circleGeometry args={[0.88, segs]} />
         <meshStandardMaterial color="#94A3B8" metalness={0.9} roughness={0.2} />
       </mesh>
     </group>

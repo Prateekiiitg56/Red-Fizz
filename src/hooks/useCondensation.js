@@ -7,7 +7,11 @@ import * as THREE from 'three';
  */
 export default function useCondensation() {
   const texture = useMemo(() => {
-    const size = 512;
+    const isMobile = typeof window !== 'undefined' &&
+      (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches);
+    
+    // Mobile: much smaller texture, fewer droplets (detail invisible at screen size)
+    const size = isMobile ? 256 : 512;
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
@@ -20,8 +24,8 @@ export default function useCondensation() {
     const imgData = ctx.getImageData(0, 0, size, size);
     const data = imgData.data;
 
-    // Generate random droplets
-    const numDroplets = 1200;
+    // Generate random droplets (reduced count on mobile)
+    const numDroplets = isMobile ? 150 : 1200;
     const droplets = [];
 
     for (let i = 0; i < numDroplets; i++) {
@@ -34,7 +38,8 @@ export default function useCondensation() {
     }
 
     // Add a few larger droplets
-    for (let i = 0; i < 40; i++) {
+    const numLargeDroplets = isMobile ? 10 : 40;
+    for (let i = 0; i < numLargeDroplets; i++) {
       droplets.push({
         x: Math.random() * size,
         y: Math.random() * size,

@@ -6,6 +6,10 @@ import FloatingParticles from '../components/three/FloatingParticles';
 import Footer from '../components/Footer';
 import useReveal from '../hooks/useReveal';
 
+// Mobile detection (one-shot)
+const IS_MOBILE = typeof window !== 'undefined' &&
+  (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches);
+
 export default function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
@@ -25,7 +29,9 @@ export default function Contact() {
       {/* Hero */}
       <section className="relative py-20 px-6 text-center" id="contact-hero">
         <div className="absolute inset-0">
-          <div className="absolute top-0 left-1/3 w-[500px] h-[400px] rounded-full bg-fizz-red-600/6 blur-[150px]" />
+          {!IS_MOBILE && (
+            <div className="absolute top-0 left-1/3 w-[500px] h-[400px] rounded-full bg-fizz-red-600/6 blur-[150px]" />
+          )}
         </div>
         <div className="relative z-10 max-w-2xl mx-auto">
           <div className="section-divider mx-auto mb-6" />
@@ -117,29 +123,31 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Decorative 3D Can */}
-          <div className="contact-3d-wrap reveal-right hidden lg:block">
-            <div className="h-[500px] rounded-2xl overflow-hidden glass-card">
-              <Suspense fallback={null}>
-                <Canvas camera={{ position: [0, 0.3, 4], fov: 40 }}>
-                  <ambientLight intensity={0.3} />
-                  <directionalLight position={[3, 5, 5]} intensity={0.8} />
-                  <pointLight position={[-2, 1, 0]} intensity={0.3} color="#C41E2A" />
-                  <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.4}>
-                    <SodaCan
-                      scale={1.3}
-                      color="#C41E2A"
-                      labelText="Red Fizz"
-                      rotationSpeed={0.25}
-                    />
-                  </Float>
-                  <ContactShadows position={[0, -1.5, 0]} opacity={0.3} scale={5} blur={2} />
-                  <FloatingParticles count={30} color="#C41E2A" spread={4} />
-                  <Environment preset="city" />
-                </Canvas>
-              </Suspense>
+          {/* Decorative 3D Can — only render on desktop (Canvas initializes WebGL even if CSS-hidden) */}
+          {!IS_MOBILE && (
+            <div className="contact-3d-wrap reveal-right hidden lg:block">
+              <div className="h-[500px] rounded-2xl overflow-hidden glass-card">
+                <Suspense fallback={null}>
+                  <Canvas camera={{ position: [0, 0.3, 4], fov: 40 }}>
+                    <ambientLight intensity={0.3} />
+                    <directionalLight position={[3, 5, 5]} intensity={0.8} />
+                    <pointLight position={[-2, 1, 0]} intensity={0.3} color="#C41E2A" />
+                    <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.4}>
+                      <SodaCan
+                        scale={1.3}
+                        color="#C41E2A"
+                        labelText="Red Fizz"
+                        rotationSpeed={0.25}
+                      />
+                    </Float>
+                    <ContactShadows position={[0, -1.5, 0]} opacity={0.3} scale={5} blur={2} />
+                    <FloatingParticles count={30} color="#C41E2A" spread={4} />
+                    <Environment preset="city" />
+                  </Canvas>
+                </Suspense>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 

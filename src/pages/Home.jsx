@@ -33,6 +33,12 @@ export default function Home() {
   const mainRef = useRef(null);
   useReveal(mainRef);
 
+  // Mobile detection — skip expensive decorative GPU effects
+  const [isMobile] = useState(() =>
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches)
+  );
+
   // States for interactive tabs, FAQ, and video audio
   const [activeTab, setActiveTab] = useState('ingredients');
   const [openFaq, setOpenFaq] = useState(null);
@@ -78,10 +84,14 @@ export default function Home() {
           HERO — Asymmetric 3D Video Splash
           ════════════════════════════════════════════════ */}
       <section className="relative w-full min-h-screen overflow-hidden flex flex-col justify-center py-20 px-6" id="hero">
-        {/* Backdrop gradients */}
+        {/* Backdrop gradients — skip on mobile (huge blur compositing cost) */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#0a1525] via-[#0d1e36] to-[#080e18]" />
-        <div className="absolute top-0 left-0 w-[800px] h-[800px] rounded-full bg-blue-400/[0.03] blur-[220px] pointer-events-none" />
-        <div className="absolute bottom-10 right-0 w-[600px] h-[600px] rounded-full bg-pink-400/[0.04] blur-[180px] pointer-events-none" />
+        {!isMobile && (
+          <>
+            <div className="absolute top-0 left-0 w-[800px] h-[800px] rounded-full bg-blue-400/[0.03] blur-[220px] pointer-events-none" />
+            <div className="absolute bottom-10 right-0 w-[600px] h-[600px] rounded-full bg-pink-400/[0.04] blur-[180px] pointer-events-none" />
+          </>
+        )}
 
         {/* Video Canvas Backdrop */}
         <SplashHero isMuted={isMuted} />
@@ -98,8 +108,8 @@ export default function Home() {
           
           {/* Asymmetric Left Column */}
           <div className="lg:col-span-7 text-left pointer-events-auto">
-            {/* Tagline Ribbon/Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-pink-500/20 bg-pink-500/10 backdrop-blur-md mb-6 animate-pulse">
+            {/* Tagline Ribbon/Badge — no animate-pulse on mobile */}
+            <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-pink-500/20 bg-pink-500/10 backdrop-blur-md mb-6 ${isMobile ? '' : 'animate-pulse'}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-pink-400" />
               <span className="text-[10px] md:text-xs font-semibold tracking-wider text-pink-300 uppercase">
                 Sourced from 100% Organic Groves
@@ -205,7 +215,9 @@ export default function Home() {
           FEATURES — Staggered entry cards
           ════════════════════════════════════════════════ */}
       <section id="features" className="relative py-28 px-6 overflow-hidden border-t border-white/5">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] rounded-full bg-pink-500/[0.05] blur-[180px] pointer-events-none" />
+        {!isMobile && (
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] rounded-full bg-pink-500/[0.05] blur-[180px] pointer-events-none" />
+        )}
 
         <div className="max-w-6xl mx-auto relative z-10">
           <div className="text-center mb-20">
@@ -531,7 +543,9 @@ export default function Home() {
           ════════════════════════════════════════════════ */}
       <section id="cta" className="relative py-32 px-6">
         <div className="absolute inset-0">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-pink-500/5 blur-[160px]" />
+          {!isMobile && (
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-pink-500/5 blur-[160px]" />
+          )}
         </div>
         <div className="final-cta reveal-scale relative z-10 max-w-2xl mx-auto text-center">
           <p className="text-pink-300/40 text-[10px] tracking-[0.6em] uppercase mb-5 font-semibold">Ready to experience it?</p>
