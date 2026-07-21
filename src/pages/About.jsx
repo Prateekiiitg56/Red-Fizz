@@ -70,7 +70,7 @@ export default function About() {
             {storyBeats.map((beat, i) => (
               <div
                 key={beat.year}
-                className={`relative flex flex-col lg:flex-row items-center gap-12 mb-32 last:mb-0 ${
+                className={`relative flex flex-col items-center gap-12 lg:gap-0 lg:justify-between mb-32 last:mb-0 ${
                   i % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
                 }`}
               >

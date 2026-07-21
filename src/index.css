@@ -279,6 +279,16 @@ body {
   transform: translateY(0) translateX(0) scale(1);
 }
 
+/* Custom dramatic reveal for Story Images on the About page */
+.story-image.reveal-scale {
+  transform: scale(0.82); /* Deeper initial scale reduction for a dramatic expansion */
+  transition: opacity 1.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 2.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.story-image.reveal-scale.is-visible {
+  transform: scale(1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal-left, .reveal-right, .reveal-scale {
     transition: none;

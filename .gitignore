@@ -3,3 +3,5 @@ dist
 .env
 .env.local
 *.log
+public/red-fizz-splash-greenscreen.mp4
+clean-assets.js

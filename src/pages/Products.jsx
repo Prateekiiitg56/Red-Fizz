@@ -1,7 +1,8 @@
 import React, { useState, useRef, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Environment, ContactShadows, Float } from '@react-three/drei';
-import SodaCan from '../components/three/SodaCan';
+import Can3D from '../components/Can3D';
+import Bottle3D from '../components/Bottle3D';
 import FloatingParticles from '../components/three/FloatingParticles';
 import Footer from '../components/Footer';
 import useReveal from '../hooks/useReveal';
@@ -15,7 +16,9 @@ const products = [
     color: '#C41E2A',
     labelText: 'Red Fizz',
     variant: 'classic',
-    image: '/6.png',
+    image: '/classic-red.png',
+    labelTexture: '/red-fizz-can-label.png',
+    productType: 'can',
     calories: '140',
     size: '355ml',
   },
@@ -27,7 +30,9 @@ const products = [
     color: '#1a1a1a',
     labelText: 'Red Fizz',
     variant: 'dark',
-    image: '/4.png',
+    image: '/zero-sugar.png',
+    labelTexture: '/zero-sugar1.png',
+    productType: 'can',
     calories: '0',
     size: '355ml',
   },
@@ -39,7 +44,9 @@ const products = [
     color: '#8B0000',
     labelText: 'Cherry',
     variant: 'classic',
-    image: '/1.png',
+    image: '/cherry-burst.png',
+    labelTexture: '/cherry-burst1.png',
+    productType: 'can',
     calories: '150',
     size: '330ml',
   },
@@ -51,80 +58,137 @@ const products = [
     color: '#9B1B30',
     labelText: 'Ruby',
     variant: 'classic',
-    image: '/8.png',
+    image: '/ruby-sparks.png',
+    labelTexture: '/ruby-sparks-front.png',
+    productType: 'bottle',
     calories: '120',
     size: '275ml',
   },
 ];
 
 function ProductViewer({ product, onClose }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Trigger open animation on mount
+  React.useEffect(() => {
+    const timer = setTimeout(() => setIsOpen(true), 50);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleClose = () => {
+    setIsOpen(false);
+    setTimeout(onClose, 500); // Wait for transition out (500ms)
+  };
+
+  // Esc key listener for clean closing interaction
+  React.useEffect(() => {
+    const handleEsc = (event) => {
+      if (event.key === 'Escape') {
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" id="product-viewer">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
-      
-      <div className="relative z-10 w-full max-w-4xl mx-6 glass rounded-3xl overflow-hidden">
-        <button
-          onClick={onClose}
-          className="absolute top-6 right-6 z-20 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
-          id="viewer-close"
-        >
-          ✕
-        </button>
+    <div
+      className={`fixed inset-0 z-50 flex items-stretch justify-end transition-opacity duration-500 ease-out bg-black/95 ${
+        isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
+      id="product-viewer"
+    >
+      {/* Background close click-area */}
+      <div className="absolute inset-0 z-0" onClick={handleClose} />
 
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          {/* 3D Viewer */}
-          <div className="h-[400px] md:h-[500px] bg-gradient-to-b from-fizz-dark-900 to-fizz-dark-950">
-            <Canvas camera={{ position: [0, 0.5, 4], fov: 40 }}>
-              <ambientLight intensity={0.4} />
-              <directionalLight position={[5, 5, 5]} intensity={1} />
-              <pointLight position={[-3, 2, 0]} intensity={0.5} color={product.color} />
-              <Float speed={2} rotationIntensity={0.3} floatIntensity={0.2}>
-                <SodaCan
-                  color={product.color}
-                  labelText={product.labelText}
-                  variant={product.variant}
-                  scale={1.5}
-                  rotationSpeed={0.5}
-                />
-              </Float>
-              <ContactShadows position={[0, -1.5, 0]} opacity={0.4} scale={6} blur={2} />
-              <FloatingParticles count={30} color={product.color} spread={5} />
-              <OrbitControls
-                enableZoom={false}
-                enablePan={false}
-                minPolarAngle={Math.PI / 4}
-                maxPolarAngle={Math.PI / 1.5}
+      {/* Close button in top-left */}
+      <button
+        onClick={handleClose}
+        className="absolute top-6 left-6 md:top-8 md:left-8 z-30 w-12 h-12 rounded-full border border-white/10 bg-black/40 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20 transition-all duration-300 hover:scale-110 active:scale-95"
+        id="viewer-close"
+        title="Close (Esc)"
+      >
+        ✕
+      </button>
+
+      {/* Fullscreen 3D Canvas Area */}
+      <div className="absolute inset-0 md:right-[420px] bottom-[35%] md:bottom-0 z-0 flex items-center justify-center">
+        {/* Dynamic color glow behind the model */}
+        <div 
+          className="absolute w-[400px] h-[400px] md:w-[600px] md:h-[600px] rounded-full blur-[150px] opacity-15 pointer-events-none transition-all duration-700" 
+          style={{ backgroundColor: product.color }}
+        />
+        
+        <Canvas camera={{ position: [0, 0, 5.2], fov: 40 }} className="w-full h-full">
+          <ambientLight intensity={0.4} />
+          <directionalLight position={[5, 5, 5]} intensity={1} />
+          <pointLight position={[-3, 2, 0]} intensity={0.5} color={product.color} />
+          <Float speed={2} rotationIntensity={0.2} floatIntensity={0.15}>
+            {product.productType === 'bottle' ? (
+              <Bottle3D
+                key={product.id}
+                labelTexture={product.labelTexture}
+                scale={0.65}
+                rotationSpeed={0.3}
               />
-              <Environment preset="city" />
-            </Canvas>
-          </div>
+            ) : (
+              <Can3D
+                key={product.id}
+                labelTexture={product.labelTexture}
+                scale={0.8}
+                rotationSpeed={0.3}
+              />
+            )}
+          </Float>
+          <ContactShadows position={[0, -1.6, 0]} opacity={0.4} scale={6} blur={2} />
+          <FloatingParticles count={35} color={product.color} spread={5} />
+          <OrbitControls
+            enableZoom={true}
+            enablePan={false}
+            minDistance={2.5}
+            maxDistance={7}
+            minPolarAngle={Math.PI / 4}
+            maxPolarAngle={Math.PI / 1.5}
+          />
+          <Environment preset="city" />
+        </Canvas>
+      </div>
 
-          {/* Product Info */}
-          <div className="p-8 md:p-12 flex flex-col justify-center">
-            <p className="text-fizz-red-400 text-sm tracking-[0.2em] uppercase font-semibold mb-2">
-              {product.tagline}
-            </p>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4">
-              {product.name}
-            </h2>
-            <p className="text-white/50 leading-relaxed mb-8">
-              {product.description}
-            </p>
-            <div className="flex gap-8 mb-8">
-              <div>
-                <p className="text-2xl font-bold text-white">{product.calories}</p>
-                <p className="text-white/40 text-xs uppercase tracking-wider">Calories</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-white">{product.size}</p>
-                <p className="text-white/40 text-xs uppercase tracking-wider">Size</p>
-              </div>
+      {/* Slide-in Product Info Panel */}
+      <div
+        className={`absolute md:relative bottom-0 right-0 w-full md:w-[420px] h-[35%] md:h-full bg-black/60 md:bg-[#060b13]/85 backdrop-blur-2xl border-t md:border-t-0 md:border-l border-white/5 p-6 md:p-12 z-10 flex flex-col justify-between transition-transform duration-500 ease-out ${
+          isOpen ? 'translate-y-0 md:translate-x-0' : 'translate-y-full md:translate-x-full'
+        }`}
+      >
+        <div className="flex-1 flex flex-col justify-center">
+          <div className="w-8 h-0.5 bg-pink-400 mb-4 rounded-full" />
+          <p className="text-fizz-red-400 text-xs md:text-sm tracking-[0.2em] uppercase font-semibold mb-2">
+            {product.tagline}
+          </p>
+          <h2 className="font-display text-2xl md:text-4xl font-bold text-white mb-4 leading-tight">
+            {product.name}
+          </h2>
+          <p className="text-white/50 leading-relaxed mb-6 md:mb-8 text-xs md:text-sm">
+            {product.description}
+          </p>
+          
+          <div className="flex gap-10 mb-6 md:mb-8 border-t border-b border-white/5 py-4 md:py-6">
+            <div>
+              <p className="text-xl md:text-3xl font-bold text-white">{product.calories}</p>
+              <p className="text-white/40 text-[10px] md:text-xs uppercase tracking-wider mt-1">Calories</p>
             </div>
-            <p className="text-white/20 text-xs italic">
-              Drag to rotate the 3D model • Portfolio demo
-            </p>
+            <div>
+              <p className="text-xl md:text-3xl font-bold text-white">{product.size}</p>
+              <p className="text-white/40 text-[10px] md:text-xs uppercase tracking-wider mt-1">Size</p>
+            </div>
           </div>
+        </div>
+
+        <div className="text-white/20 text-[10px] md:text-xs mt-auto">
+          <p className="flex items-center gap-2">
+            <span className="inline-block w-2.5 h-2.5 rounded-full border border-pink-400/50 animate-ping" />
+            Drag to rotate • Scroll to zoom
+          </p>
         </div>
       </div>
     </div>
@@ -149,7 +213,7 @@ export default function Products() {
             Our <span className="text-fizz-red-400 italic">Products</span>
           </h1>
           <p className="text-white/40 text-lg">
-            From the classic red can to our premium glass bottle range — discover your bold.
+            From the classic red can to our premium glass bottle range, discover your bold.
           </p>
         </div>
       </section>
@@ -166,7 +230,7 @@ export default function Products() {
               style={{ '--reveal-delay': `${products.indexOf(product) * 0.1}s` }}
             >
               {/* Image */}
-              <div className="relative h-64 overflow-hidden bg-gradient-to-b from-fizz-dark-900/50 to-fizz-dark-950">
+              <div className="relative aspect-[4/5] overflow-hidden bg-gradient-to-b from-fizz-dark-900/50 to-fizz-dark-950">
                 <img
                   src={product.image}
                   alt={product.name}
